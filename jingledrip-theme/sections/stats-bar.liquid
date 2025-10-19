@@ -1,0 +1,94 @@
+﻿{% comment %}
+  Stats Bar Section
+  Shows key statistics/trust indicators
+{% endcomment %}
+
+<div class="py-16 bg-black/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-{{ section.blocks.size }} gap-8">
+      {% for block in section.blocks %}
+        {% if block.type == 'stat' %}
+          <div class="glass-gold p-8 rounded-3xl text-center border-2 border-yellow-400/30 transform hover:scale-105 transition-all">
+            <div class="text-4xl mb-4">{{ block.settings.icon }}</div>
+            <div class="text-4xl font-black text-yellow-400 mb-2">
+              {{ block.settings.number }}
+            </div>
+            <div class="text-white/90 font-bold text-lg">
+              {{ block.settings.label }}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .glass-gold {
+    background: rgba(253, 224, 71, 0.1);
+    backdrop-filter: blur(12px);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Stats Bar",
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (Emoji)",
+          "default": "🔔"
+        },
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Number",
+          "default": "12K+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Happy Customers"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stats Bar",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "🔔",
+            "number": "12K+",
+            "label": "Happy Customers"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "⭐",
+            "number": "5.0",
+            "label": "Perfect Rating"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "✨",
+            "number": "100%",
+            "label": "Luxury Quality"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

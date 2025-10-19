@@ -1,0 +1,99 @@
+﻿{% comment %}
+  Newsletter Section
+  Email signup form
+{% endcomment %}
+
+<div class="py-20 bg-gradient-to-b from-black to-slate-950">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="glass-gold border-2 border-yellow-400/40 rounded-3xl p-12">
+      <div class="text-center">
+        <h2 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-400 mb-6 flex items-center justify-center space-x-3">
+          <span class="text-4xl"></span>
+          <span>{{ section.settings.title | default: "Join The Jingle Club" }}</span>
+          <span class="text-4xl"></span>
+        </h2>
+        
+        <p class="text-white/80 mb-10 text-xl font-medium max-w-2xl mx-auto">
+          {{ section.settings.description | default: "Get exclusive access to new drops, VIP deals, and holiday styling tips" }}
+        </p>
+        
+        {% form 'customer', class: 'newsletter-form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="flex flex-col sm:flex-row gap-5">
+            <input 
+              type="email" 
+              name="contact[email]"
+              placeholder="{{ section.settings.placeholder | default: 'your@email.com' }}"
+              required
+              class="flex-1 px-8 py-5 rounded-2xl bg-white/10 border-3 border-yellow-400/30 text-white placeholder-white/60 focus:border-yellow-400 focus:outline-none font-bold text-lg"
+            />
+            <button 
+              type="submit"
+              class="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black px-12 py-5 rounded-2xl font-black text-lg hover:shadow-xl hover:shadow-yellow-400/60 transition-all transform hover:scale-105 border-3 border-yellow-300"
+            >
+              {{ section.settings.button_text | default: "Subscribe" }}
+            </button>
+          </div>
+          
+          {% if form.posted_successfully? %}
+            <p class="mt-6 text-green-400 font-bold text-lg"> {{ section.settings.success_message | default: "Thanks for subscribing!" }}</p>
+          {% endif %}
+          
+          {% if form.errors %}
+            <p class="mt-6 text-red-400 font-bold">{{ form.errors | default_errors }}</p>
+          {% endif %}
+        {% endform %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .glass-gold {
+    background: rgba(253, 224, 71, 0.1);
+    backdrop-filter: blur(12px);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Join The Jingle Club"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Get exclusive access to new drops, VIP deals, and holiday styling tips"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email Placeholder",
+      "default": "your@email.com"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success Message",
+      "default": "Thanks for subscribing!"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter"
+    }
+  ]
+}
+{% endschema %}

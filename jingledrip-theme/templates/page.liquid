@@ -1,0 +1,49 @@
+{% comment %}
+  Page Template
+  For About Us, Contact, Privacy Policy, etc.
+{% endcomment %}
+
+<div class="min-h-screen bg-gradient-to-b from-slate-950 to-black pt-32 pb-20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Page Header -->
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center glass-gold px-8 py-3 rounded-full mb-8 border-2 border-yellow-400/40">
+        <span>🔔</span>
+        <span class="text-yellow-400 font-black text-lg mx-3">{{ page.title | upcase }}</span>
+        <span>🔔</span>
+      </div>
+      
+      <h1 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-yellow-200 mb-6 gradient-animate">
+        {{ page.title }}
+      </h1>
+    </div>
+
+    <!-- Page Content -->
+    <div class="glass-gold border-2 border-yellow-400/30 rounded-3xl p-8 md:p-12">
+      <div class="prose prose-invert prose-lg max-w-none">
+        <div class="text-white/90 leading-relaxed">
+          {{ page.content }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="text-center mt-12">
+      <a href="/" class="inline-flex items-center space-x-2 text-yellow-400 hover:text-yellow-300 font-bold text-lg transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": []
+}
+{% endschema %}

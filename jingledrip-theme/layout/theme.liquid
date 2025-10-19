@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}{% if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 %} &ndash; {{ 'general.page' | t: page: current_page }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless %}</title>
+
+  {% if page_description %}
+    <meta name="description" content="{{ page_description | escape }}">
+  {% endif %}
+
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+  {%- endif -%}
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom CSS -->
+  {{ 'jingledrip-styles.css' | asset_url | stylesheet_tag }}
+  {{ 'animations.css' | asset_url | stylesheet_tag }}
+
+  <!-- Header hook for Shopify theme app extensions -->
+  {{ content_for_header }}
+
+  <script>
+    window.jingleDripSettings = {
+      cartUrl: "{{ routes.cart_url }}",
+      addToCartUrl: "{{ routes.cart_add_url }}",
+      shopCurrency: "{{ shop.currency }}",
+      moneyFormat: "{{ shop.money_format }}"
+    };
+  </script>
+</head>
+
+<body class="jingledrip-theme">
+  <!-- Snowflakes & Bells Animation Container -->
+  <div id="animation-container"></div>
+
+  <!-- Navigation Section -->
+  {% section 'navigation' %}
+
+  <!-- Main Content -->
+  <main role="main">
+    {{ content_for_layout }}
+  </main>
+
+  <!-- Footer Section -->
+  {% section 'footer' %}
+
+  <!-- Cart Drawer (optional) -->
+  <div id="cart-drawer" class="hidden"></div>
+
+  <!-- JavaScript -->
+  <script src="{{ 'jingledrip.js' | asset_url }}" defer></script>
+  <script src="{{ 'cart.js' | asset_url }}" defer></script>
+  <script src="{{ 'countdown.js' | asset_url }}" defer></script>
+</body>
+</html>

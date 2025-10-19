@@ -1,0 +1,33 @@
+﻿{% comment %}
+  Cart Icon Snippet
+  Shows cart with item count
+{% endcomment %}
+
+<a href="{{ routes.cart_url }}" class="cart-toggle relative group">
+  <div class="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 p-3 rounded-full shadow-xl group-hover:shadow-yellow-400/60 transition-all transform group-hover:scale-110 gradient-animate">
+    <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+    </svg>
+  </div>
+  {% if cart.item_count > 0 %}
+    <span class="cart-count absolute -top-2 -right-2 bg-red-600 text-white text-sm font-bold rounded-full w-7 h-7 flex items-center justify-center animate-pulse-glow">
+      {{ cart.item_count }}
+    </span>
+  {% endif %}
+</a>
+
+<style>
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.6); }
+    50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.9); }
+  }
+  .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+  .gradient-animate {
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+  }
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+</style>

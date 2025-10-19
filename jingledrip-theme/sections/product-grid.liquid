@@ -1,0 +1,161 @@
+{% comment %}
+  Product Grid Section - Dynamically pulls products from Shopify
+  This is where Spocket/Doba products will appear
+{% endcomment %}
+
+<div id="shop" class="relative py-28 bg-gradient-to-b from-slate-950 to-black">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Section Header -->
+    <div class="text-center mb-20">
+      <div class="inline-flex items-center glass-gold px-8 py-3 rounded-full mb-8 border-2 border-yellow-400/40">
+        <span>🔔</span>
+        <span class="text-yellow-400 font-black text-lg mx-3">{{ section.settings.section_badge | default: "TRENDING THIS SEASON" }}</span>
+        <span>🔔</span>
+      </div>
+      
+      <h2 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-yellow-200 mb-6 gradient-animate">
+        {{ section.settings.section_title | default: "Premium Jingle Collection" }}
+      </h2>
+      
+      <p class="text-2xl text-white/80 max-w-3xl mx-auto font-bold">
+        {{ section.settings.section_description | default: "Curated luxury pieces that ring in the holidays with unmatched style" }}
+      </p>
+    </div>
+
+    <!-- Category Filters (if using collections) -->
+    {% if section.settings.show_collection_filters %}
+    <div class="flex justify-center mb-20 space-x-4 flex-wrap gap-6">
+      <a href="/collections/all" class="group px-10 py-5 rounded-3xl font-black text-xl transition-all transform hover:scale-105 {% if collection.handle == 'all' %}bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black shadow-2xl shadow-yellow-400/60 border-3 border-yellow-300{% else %}glass-gold text-white border-2 border-yellow-400/30 hover:border-yellow-400/60{% endif %}">
+        <span class="mr-3 text-3xl">🔔</span>
+        All Products
+      </a>
+      
+      {% for block in section.blocks %}
+        {% if block.type == 'collection_filter' %}
+          <a href="{{ block.settings.collection.url }}" class="group px-10 py-5 rounded-3xl font-black text-xl transition-all transform hover:scale-105 {% if collection.handle == block.settings.collection.handle %}bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black shadow-2xl shadow-yellow-400/60 border-3 border-yellow-300{% else %}glass-gold text-white border-2 border-yellow-400/30 hover:border-yellow-400/60{% endif %}">
+            <span class="mr-3 text-3xl">{{ block.settings.emoji }}</span>
+            {{ block.settings.collection.title }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Products Grid - THIS IS WHERE YOUR PRODUCTS APPEAR -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      {% comment %} Get products from the selected collection {% endcomment %}
+      {% assign products_to_show = section.settings.collection.products | default: collections.all.products %}
+      {% assign products_limit = section.settings.products_to_show | default: 8 %}
+      
+      {% for product in products_to_show limit: products_limit %}
+        {% render 'product-card', product: product %}
+      {% endfor %}
+      
+      {% comment %} Show message if no products {% endcomment %}
+      {% if products_to_show.size == 0 %}
+        <div class="col-span-4 text-center py-20">
+          <p class="text-white text-2xl font-bold">No products found. Add products to your Shopify store to see them here!</p>
+          <a href="/admin/products" class="inline-block mt-6 bg-yellow-400 text-black px-8 py-4 rounded-full font-black hover:bg-yellow-500">
+            Add Products in Shopify
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Trust Badges -->
+    {% render 'trust-badges' %}
+    
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_badge",
+      "label": "Section Badge Text",
+      "default": "TRENDING THIS SEASON"
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Premium Jingle Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "section_description",
+      "label": "Section Description",
+      "default": "Curated luxury pieces that ring in the holidays with unmatched style"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection to Display",
+      "info": "Select which collection's products to show. Leave empty to show all products."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Number of Products",
+      "min": 4,
+      "max": 50,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_filters",
+      "label": "Show Collection Filters",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_filter",
+      "name": "Collection Filter",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "emoji",
+          "label": "Emoji",
+          "default": "🎄"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Grid",
+      "blocks": [
+        {
+          "type": "collection_filter",
+          "settings": {
+            "emoji": "🎄"
+          }
+        },
+        {
+          "type": "collection_filter",
+          "settings": {
+            "emoji": "🎁"
+          }
+        },
+        {
+          "type": "collection_filter",
+          "settings": {
+            "emoji": "💎"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

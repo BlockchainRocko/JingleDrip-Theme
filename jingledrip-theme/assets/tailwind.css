@@ -1,0 +1,22 @@
+﻿/* Tailwind CSS is loaded via CDN in theme.liquid */
+/* This file serves as a placeholder */
+
+/* Custom Tailwind Extensions */
+@layer utilities {
+  .border-3 {
+    border-width: 3px;
+  }
+  
+  .text-shadow {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Additional utility classes */
+.gradient-gold {
+  background: linear-gradient(to right, #fef3c7, #fbbf24, #fef3c7);
+}
+
+.gradient-blue {
+  background: linear-gradient(to right, #dbeafe, #60a5fa, #dbeafe);
+}

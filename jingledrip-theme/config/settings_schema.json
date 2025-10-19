@@ -1,0 +1,71 @@
+﻿{
+  "name": "JingleDrip",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Theme Information"
+    },
+    {
+      "type": "text",
+      "id": "theme_version",
+      "label": "Version",
+      "default": "1.0.0"
+    },
+    {
+      "type": "text",
+      "id": "theme_author",
+      "label": "Author",
+      "default": "JingleDrip"
+    },
+    {
+      "type": "url",
+      "id": "theme_documentation_url",
+      "label": "Documentation URL",
+      "default": "https://jingledrip.com"
+    },
+    {
+      "type": "url",
+      "id": "theme_support_url",
+      "label": "Support URL",
+      "default": "https://jingledrip.com/support"
+    },
+    {
+      "type": "header",
+      "content": "Brand Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_primary",
+      "label": "Primary Yellow",
+      "default": "#fbbf24"
+    },
+    {
+      "type": "color",
+      "id": "color_secondary",
+      "label": "Secondary Blue",
+      "default": "#60a5fa"
+    },
+    {
+      "type": "color",
+      "id": "color_accent",
+      "label": "Accent Red",
+      "default": "#dc2626"
+    },
+    {
+      "type": "header",
+      "content": "Fonts"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_heading",
+      "label": "Heading Font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_body",
+      "label": "Body Font",
+      "default": "assistant_n4"
+    }
+  ]
+}

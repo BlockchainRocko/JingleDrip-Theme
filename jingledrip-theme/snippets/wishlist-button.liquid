@@ -1,0 +1,44 @@
+﻿{% comment %}
+  Wishlist Button Snippet
+  Usage: {% render 'wishlist-button', product_id: product.id %}
+{% endcomment %}
+
+<button 
+  class="wishlist-btn glass-gold p-3 rounded-full hover:scale-110 transition-transform border border-yellow-400/30" 
+  data-product-id="{{ product_id }}"
+  aria-label="Add to wishlist"
+>
+  <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+  </svg>
+</button>
+
+<style>
+  .glass-gold {
+    background: rgba(253, 224, 71, 0.1);
+    backdrop-filter: blur(12px);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.wishlist-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      const svg = this.querySelector('svg');
+      
+      // Toggle filled state
+      if (svg.getAttribute('fill') === 'currentColor') {
+        svg.setAttribute('fill', 'none');
+        svg.classList.remove('text-red-500');
+        svg.classList.add('text-yellow-400');
+      } else {
+        svg.setAttribute('fill', 'currentColor');
+        svg.classList.remove('text-yellow-400');
+        svg.classList.add('text-red-500');
+      }
+      
+      // Here you would integrate with a wishlist app like Swym
+      console.log('Wishlist toggled for product:', this.dataset.productId);
+    });
+  });
+</script>

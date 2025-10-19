@@ -1,0 +1,103 @@
+{% comment %}
+  Collection Template
+  Shows all products in a specific collection (Sweaters, Wrapping Paper, etc.)
+{% endcomment %}
+
+<div class="min-h-screen bg-gradient-to-b from-slate-950 to-black pt-32 pb-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Collection Header -->
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center glass-gold px-8 py-3 rounded-full mb-8 border-2 border-yellow-400/40">
+        <span>🔔</span>
+        <span class="text-yellow-400 font-black text-lg mx-3">{{ collection.title | upcase }}</span>
+        <span>🔔</span>
+      </div>
+      
+      <h1 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-yellow-200 mb-6 gradient-animate">
+        {{ collection.title }}
+      </h1>
+      
+      {% if collection.description != blank %}
+        <div class="text-xl text-white/80 max-w-3xl mx-auto font-medium">
+          {{ collection.description }}
+        </div>
+      {% endif %}
+      
+      <p class="text-lg text-white/60 mt-4 font-semibold">
+        {{ collection.products_count }} products
+      </p>
+    </div>
+
+    <!-- Filter/Sort Bar -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-12 gap-4">
+      
+      <!-- Collection Filter Links -->
+      <div class="flex space-x-4 flex-wrap gap-3">
+        <a href="/collections/all" class="px-6 py-3 rounded-full font-bold text-sm transition-all transform hover:scale-105 {% if collection.handle == 'all' %}bg-gradient-to-r from-yellow-400 to-yellow-600 text-black border-2 border-yellow-300{% else %}glass-gold text-white border border-yellow-400/30 hover:border-yellow-400/60{% endif %}">
+          All Products
+        </a>
+        {% for link in linklists.main-menu.links %}
+          {% if link.type == 'collection_link' %}
+            <a href="{{ link.url }}" class="px-6 py-3 rounded-full font-bold text-sm transition-all transform hover:scale-105 {% if collection.handle == link.object.handle %}bg-gradient-to-r from-yellow-400 to-yellow-600 text-black border-2 border-yellow-300{% else %}glass-gold text-white border border-yellow-400/30 hover:border-yellow-400/60{% endif %}">
+              {{ link.title }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div class="relative">
+        <select id="sort-by" class="glass-gold text-white px-6 py-3 rounded-full font-bold text-sm border-2 border-yellow-400/30 focus:border-yellow-400 focus:outline-none cursor-pointer appearance-none pr-10">
+          <option value="manual">Featured</option>
+          <option value="best-selling">Best Selling</option>
+          <option value="title-ascending">A-Z</option>
+          <option value="title-descending">Z-A</option>
+          <option value="price-ascending">Price: Low to High</option>
+          <option value="price-descending">Price: High to Low</option>
+          <option value="created-descending">Newest</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    {% if collection.products.size > 0 %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        {% for product in collection.products %}
+          {% render 'product-card', product: product %}
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if paginate.pages > 1 %}
+        <div class="mt-20">
+          {% render 'pagination', paginate: paginate %}
+        </div>
+      {% endif %}
+
+    {% else %}
+      <!-- Empty Collection -->
+      <div class="text-center py-20">
+        <div class="text-9xl mb-6">🔔</div>
+        <h2 class="text-3xl font-black text-white mb-4">No products in this collection yet</h2>
+        <p class="text-white/70 text-lg mb-8">Check back soon for amazing holiday finds!</p>
+        <a href="/collections/all" class="inline-block bg-gradient-to-r from-yellow-400 to-yellow-600 text-black px-10 py-4 rounded-full font-black text-lg hover:shadow-2xl hover:shadow-yellow-400/60 transition-all transform hover:scale-105">
+          Browse All Products
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Trust Badges -->
+    <div class="mt-20">
+      {% render 'trust-badges' %}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": []
+}
+{% endschema %}

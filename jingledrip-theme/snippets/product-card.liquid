@@ -1,0 +1,151 @@
+{% comment %}
+  Product Card Snippet
+  Displays a single product with all Jingle Drip styling
+  
+  Usage: {% render 'product-card', product: product %}
+{% endcomment %}
+
+{% comment %} Calculate discount percentage {% endcomment %}
+{% assign discount_percentage = 0 %}
+{% if product.compare_at_price > product.price %}
+  {% assign discount_amount = product.compare_at_price | minus: product.price %}
+  {% assign discount_percentage = discount_amount | times: 100 | divided_by: product.compare_at_price %}
+{% endif %}
+
+{% comment %} Check for tags to determine badges {% endcomment %}
+{% assign has_badge = false %}
+{% assign badge_text = '' %}
+{% if product.tags contains 'bestseller' or product.tags contains 'best-seller' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'BESTSELLER' %}
+{% elsif product.tags contains 'trending' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'TRENDING' %}
+{% elsif product.tags contains 'new' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'NEW' %}
+{% elsif product.tags contains 'limited' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'LIMITED' %}
+{% elsif product.tags contains 'hot' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'HOT' %}
+{% elsif product.tags contains 'exclusive' %}
+  {% assign has_badge = true %}
+  {% assign badge_text = 'EXCLUSIVE' %}
+{% endif %}
+
+{% comment %} Get product inventory {% endcomment %}
+{% assign total_inventory = 0 %}
+{% for variant in product.variants %}
+  {% assign total_inventory = total_inventory | plus: variant.inventory_quantity %}
+{% endfor %}
+
+<div class="group relative bg-gradient-to-br from-slate-800 via-slate-900 to-black rounded-3xl shadow-2xl overflow-hidden transform hover:scale-105 hover:-rotate-1 transition-all duration-500 border-3 border-white/10 hover:border-yellow-400/60 product-card">
+  
+  {% comment %} Badge (based on product tags) {% endcomment %}
+  {% if has_badge %}
+    <div class="absolute top-5 left-5 z-10 bg-gradient-to-r from-red-600 via-red-700 to-red-600 text-white px-5 py-2 rounded-full text-xs font-black shadow-xl animate-pulse border-2 border-red-500">
+      {{ badge_text }}
+    </div>
+  {% endif %}
+
+  {% comment %} Discount Badge {% endcomment %}
+  {% if discount_percentage > 0 %}
+    <div class="absolute top-5 right-5 z-10 bg-gradient-to-r from-yellow-400 to-yellow-500 text-black px-4 py-2 rounded-full text-sm font-black shadow-xl border-2 border-yellow-300">
+      -{{ discount_percentage }}%
+    </div>
+  {% endif %}
+
+  {% comment %} Wishlist Button (requires wishlist app like Swym) {% endcomment %}
+  <button class="wishlist-btn absolute top-20 right-5 z-10 glass-gold p-3 rounded-full hover:scale-110 transition-transform border border-yellow-400/30" data-product-id="{{ product.id }}">
+    <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+    </svg>
+  </button>
+
+  {% comment %} Product Image {% endcomment %}
+  <a href="{{ product.url }}" class="block">
+    <div class="relative bg-gradient-to-br from-emerald-900/40 via-red-900/40 to-yellow-900/40 p-20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+      {% if product.featured_image %}
+        <img 
+          src="{{ product.featured_image | image_url: width: 400 }}" 
+          alt="{{ product.title | escape }}"
+          loading="lazy"
+          class="w-full h-auto object-contain"
+        >
+      {% else %}
+        <div class="text-9xl animate-float">🎁</div>
+      {% endif %}
+      
+      {% comment %} Low Stock Alert {% endcomment %}
+      {% if total_inventory > 0 and total_inventory < 10 %}
+        <div class="absolute bottom-5 left-5 right-5 bg-red-600/95 backdrop-blur-sm text-white px-4 py-3 rounded-xl text-sm font-black text-center animate-pulse border-2 border-red-500">
+          🔥 Only {{ total_inventory }} Left - Ring Now!
+        </div>
+      {% elsif total_inventory == 0 %}
+        <div class="absolute bottom-5 left-5 right-5 bg-slate-800/95 backdrop-blur-sm text-white px-4 py-3 rounded-xl text-sm font-black text-center border-2 border-slate-600">
+          Out of Stock
+        </div>
+      {% endif %}
+    </div>
+  </a>
+  
+  {% comment %} Product Info {% endcomment %}
+  <div class="p-7 space-y-5">
+    <a href="{{ product.url }}">
+      <h3 class="font-black text-2xl text-white group-hover:text-yellow-400 transition-colors">
+        {{ product.title }}
+      </h3>
+    </a>
+    
+    {% comment %} Reviews (requires review app like Judge.me or Loox) {% endcomment %}
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="flex text-yellow-400">
+          {% comment %} 5 star rating - integrate with review app {% endcomment %}
+          <span class="jdgm-prev-badge" data-id="{{ product.id }}"></span>
+        </div>
+      </div>
+    </div>
+    
+    {% comment %} Price {% endcomment %}
+    <div class="flex items-baseline space-x-4">
+      <span class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">
+        {{ product.price | money }}
+      </span>
+      {% if product.compare_at_price > product.price %}
+        <span class="text-xl text-white/40 line-through font-bold">
+          {{ product.compare_at_price | money }}
+        </span>
+      {% endif %}
+    </div>
+
+    {% comment %} Add to Cart Form {% endcomment %}
+    <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data" class="product-form">
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      
+      {% if product.available %}
+        <button 
+          type="submit" 
+          name="add"
+          class="w-full bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black px-6 py-5 rounded-2xl font-black text-xl hover:shadow-2xl hover:shadow-yellow-400/60 transform hover:scale-105 transition-all flex items-center justify-center space-x-3 group border-3 border-yellow-300"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span>Add to Cart</span>
+          <span class="group-hover:translate-x-1 transition-transform">›</span>
+        </button>
+      {% else %}
+        <button 
+          type="button" 
+          disabled
+          class="w-full bg-slate-700 text-white px-6 py-5 rounded-2xl font-black text-xl cursor-not-allowed opacity-50"
+        >
+          Sold Out
+        </button>
+      {% endif %}
+    </form>
+  </div>
+</div>

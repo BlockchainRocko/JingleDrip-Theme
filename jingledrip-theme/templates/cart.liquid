@@ -1,0 +1,281 @@
+{% comment %}
+  Cart Template
+  Shopping cart page with items, quantities, and checkout
+{% endcomment %}
+
+<div class="min-h-screen bg-gradient-to-b from-slate-950 to-black pt-32 pb-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="text-center mb-12">
+      <h1 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-yellow-200 mb-4 gradient-animate">
+        Your Cart 🔔
+      </h1>
+      {% if cart.item_count > 0 %}
+        <p class="text-white/70 text-xl font-semibold">
+          {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }} in your cart
+        </p>
+      {% endif %}
+    </div>
+
+    {% if cart.item_count > 0 %}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-6">
+          <form action="{{ routes.cart_url }}" method="post" id="cart-form">
+            {% for item in cart.items %}
+              <div class="glass-gold border-2 border-yellow-400/30 rounded-3xl p-6 flex items-center space-x-6 cart-item">
+                
+                <!-- Product Image -->
+                <a href="{{ item.url }}" class="flex-shrink-0">
+                  <div class="w-32 h-32 bg-gradient-to-br from-emerald-900/40 via-red-900/40 to-yellow-900/40 rounded-2xl overflow-hidden border-2 border-white/10">
+                    {% if item.image %}
+                      <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title }}" class="w-full h-full object-cover">
+                    {% else %}
+                      <div class="w-full h-full flex items-center justify-center text-5xl">🎁</div>
+                    {% endif %}
+                  </div>
+                </a>
+
+                <!-- Product Info -->
+                <div class="flex-grow">
+                  <a href="{{ item.url }}" class="block">
+                    <h3 class="text-2xl font-black text-white hover:text-yellow-400 transition-colors mb-2">
+                      {{ item.product.title }}
+                    </h3>
+                  </a>
+                  
+                  {% unless item.product.has_only_default_variant %}
+                    <p class="text-white/60 font-semibold mb-3">
+                      {{ item.variant.title }}
+                    </p>
+                  {% endunless %}
+
+                  <div class="flex items-center space-x-6">
+                    <!-- Quantity Controls -->
+                    <div class="flex items-center space-x-3">
+                      <button 
+                        type="button" 
+                        class="qty-decrease glass-effect border border-yellow-400/30 w-10 h-10 rounded-lg font-black hover:border-yellow-400 transition-all"
+                        data-line="{{ forloop.index }}"
+                      >
+                        -
+                      </button>
+                      <input 
+                        type="number" 
+                        name="updates[]" 
+                        id="updates_{{ item.key }}" 
+                        value="{{ item.quantity }}" 
+                        min="0" 
+                        class="w-16 h-10 text-center bg-white/10 border border-yellow-400/30 rounded-lg text-white font-black focus:border-yellow-400 focus:outline-none"
+                        data-line="{{ forloop.index }}"
+                      >
+                      <button 
+                        type="button" 
+                        class="qty-increase glass-effect border border-yellow-400/30 w-10 h-10 rounded-lg font-black hover:border-yellow-400 transition-all"
+                        data-line="{{ forloop.index }}"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">
+                      {{ item.final_line_price | money }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Remove Button -->
+                <button 
+                  type="button" 
+                  class="cart-remove flex-shrink-0 text-red-400 hover:text-red-300 transition-colors p-2"
+                  data-line="{{ forloop.index }}"
+                  aria-label="Remove item"
+                >
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            {% endfor %}
+
+            <button type="submit" name="update" class="hidden">Update</button>
+          </form>
+
+          <!-- Continue Shopping -->
+          <a href="/collections/all" class="inline-flex items-center space-x-2 text-yellow-400 hover:text-yellow-300 font-bold text-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span>Continue Shopping</span>
+          </a>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="lg:col-span-1">
+          <div class="glass-gold border-3 border-yellow-400/40 rounded-3xl p-8 sticky top-32 space-y-6">
+            <h2 class="text-3xl font-black text-yellow-400 mb-6 flex items-center space-x-2">
+              <span>🔔</span>
+              <span>Order Summary</span>
+            </h2>
+
+            <!-- Subtotal -->
+            <div class="flex justify-between items-center text-white text-xl font-semibold pb-4 border-b border-yellow-400/20">
+              <span>Subtotal</span>
+              <span class="font-black">{{ cart.total_price | money }}</span>
+            </div>
+
+            <!-- Shipping Calculator -->
+            <div class="pb-4 border-b border-yellow-400/20">
+              <div class="flex items-center space-x-2 mb-3">
+                <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+                </svg>
+                <span class="text-white font-bold">Shipping</span>
+              </div>
+              
+              {% if cart.total_price >= 5000 %}
+                <div class="text-green-400 font-black text-lg">
+                  🎉 FREE SHIPPING!
+                </div>
+              {% else %}
+                {% assign remaining = 5000 | minus: cart.total_price %}
+                <div class="text-white/80 font-semibold">
+                  Add <span class="text-yellow-400 font-black">{{ remaining | money }}</span> more for free shipping!
+                </div>
+                <div class="mt-3 bg-white/10 rounded-full h-3 overflow-hidden">
+                  {% assign progress = cart.total_price | times: 100 | divided_by: 5000 %}
+                  <div class="bg-gradient-to-r from-yellow-400 to-yellow-600 h-full transition-all" style="width: {{ progress }}%"></div>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Discount Code -->
+            <div>
+              <label class="block text-white font-bold mb-3">Discount Code</label>
+              <div class="flex space-x-3">
+                <input 
+                  type="text" 
+                  id="discount-code" 
+                  placeholder="Enter code" 
+                  class="flex-1 px-4 py-3 bg-white/10 border-2 border-yellow-400/30 rounded-xl text-white placeholder-white/50 focus:border-yellow-400 focus:outline-none font-semibold"
+                >
+                <button 
+                  type="button" 
+                  id="apply-discount"
+                  class="px-6 py-3 bg-gradient-to-r from-yellow-400 to-yellow-600 text-black font-black rounded-xl hover:shadow-lg transition-all"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+
+            <!-- Total -->
+            <div class="flex justify-between items-center text-white text-2xl font-black pt-4 border-t-2 border-yellow-400/40">
+              <span>Total</span>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">
+                {{ cart.total_price | money }}
+              </span>
+            </div>
+
+            <!-- Checkout Button -->
+            <button 
+              type="submit" 
+              name="checkout"
+              onclick="document.getElementById('cart-form').submit();"
+              class="w-full bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black px-8 py-6 rounded-2xl font-black text-2xl hover:shadow-2xl hover:shadow-yellow-400/60 transform hover:scale-105 transition-all flex items-center justify-center space-x-3 border-4 border-yellow-300"
+            >
+              <span>Proceed to Checkout</span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+
+            <!-- Trust Badges -->
+            <div class="space-y-3 pt-6 border-t border-yellow-400/20">
+              <div class="flex items-center space-x-3 text-white/80 font-semibold text-sm">
+                <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Secure checkout with SSL encryption</span>
+              </div>
+              <div class="flex items-center space-x-3 text-white/80 font-semibold text-sm">
+                <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>30-day money back guarantee</span>
+              </div>
+              <div class="flex items-center space-x-3 text-white/80 font-semibold text-sm">
+                <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Fast 5-8 day shipping</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    {% else %}
+      <!-- Empty Cart -->
+      <div class="text-center py-20">
+        <div class="text-9xl mb-8 animate-float">🛒</div>
+        <h2 class="text-4xl font-black text-white mb-4">Your cart is empty</h2>
+        <p class="text-white/70 text-xl mb-8 font-semibold">Start adding some festive items to get the party started!</p>
+        <a href="/collections/all" class="inline-block bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 text-black px-12 py-5 rounded-full font-black text-2xl hover:shadow-2xl hover:shadow-yellow-400/60 transition-all transform hover:scale-105 border-4 border-yellow-300">
+          Start Shopping 🔔
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  // Quantity decrease
+  document.querySelectorAll('.qty-decrease').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const line = this.dataset.line;
+      const input = document.querySelector(`input[data-line="${line}"]`);
+      if (input.value > 1) {
+        input.value = parseInt(input.value) - 1;
+        document.getElementById('cart-form').submit();
+      }
+    });
+  });
+
+  // Quantity increase
+  document.querySelectorAll('.qty-increase').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const line = this.dataset.line;
+      const input = document.querySelector(`input[data-line="${line}"]`);
+      input.value = parseInt(input.value) + 1;
+      document.getElementById('cart-form').submit();
+    });
+  });
+
+  // Remove item
+  document.querySelectorAll('.cart-remove').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const line = this.dataset.line;
+      const input = document.querySelector(`input[data-line="${line}"]`);
+      input.value = 0;
+      document.getElementById('cart-form').submit();
+    });
+  });
+
+  // Quantity input change
+  document.querySelectorAll('input[name="updates[]"]').forEach(input => {
+    input.addEventListener('change', function() {
+      document.getElementById('cart-form').submit();
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}
